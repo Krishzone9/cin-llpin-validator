@@ -6,6 +6,9 @@ import type { Issue, Outcome } from '../types/validation'
 // Earlier dates need corroboration, not automatic rejection.
 const firstRegistrationYear = 1850
 
+// ASI ownership codes and Companies Act section 3(1)(c). See README for Rule 2A.
+const privateTypes = new Set(['PTC', 'OPC', 'FTC', 'ULT', 'GAT'])
+
 export function validateCin(value: string, currentYear: number): Outcome {
   const issues: Issue[] = []
   const add = (code: Issue['code'], message: string, severity: Issue['severity'] = 'error') =>
@@ -62,6 +65,14 @@ export function validateCin(value: string, currentYear: number): Outcome {
 
   if (issues.some((issue) => issue.severity === 'error'))
     return { kind: 'CIN', status: 'invalid', issues, decoded: null }
+  if (value[0] === 'L' && privateTypes.has(companyTypeCode)) {
+    add(
+      'LISTED_PRIVATE_COMPANY',
+      `L indicates listed status, but ${companyTypeCode} identifies a private company. Check the listing and company type against MCA records.`,
+      'warning',
+    )
+  }
+
   return {
     kind: 'CIN',
     status: issues.length ? 'review' : 'valid',
