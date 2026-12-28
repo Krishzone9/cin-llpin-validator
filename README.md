@@ -1,5 +1,7 @@
 # FileSure India · CIN & LLPIN validator
 
+**[Open the live CIN & LLPIN validator](https://cin-llpin-validator-omega.vercel.app/)**
+
 A client-side tool for checking lists of Indian company and limited liability partnership identifiers. A valid format does **not** establish issuance, legal existence, active status or current registration. For official verification use [MCA](https://www.mca.gov.in/).
 
 ## Run locally
@@ -50,7 +52,7 @@ A domestic LLPIN such as `AAB-9711` takes three letters, an ASCII hyphen and fou
 | Result | Meaning |
 | --- | --- |
 | Format matches | The supported structure and reference checks passed. Fabricated values can still pass. |
-| Needs review | A code is unfamiliar, the year predates 1850, or L appears with a private company type. Known fields are still shown. |
+| Needs review | State or company code is unfamiliar, or the encoded year is earlier than 1850. Known fields are still shown. |
 | Invalid format | A structural or year check failed, or the identifier is unsupported. Decoding is suppressed. |
 
 Candidate detection is heuristic for malformed entries. Structural errors take precedence over warnings. Incorrect lengths are handled before interpreting shifted CIN segments. Industry and registration numbers are checked for shape only. Type and listing describe the submitted CIN and may be outdated. Year 0000, non-numeric years and future years are invalid. Earlier nonzero years before 1850 trigger review. The supplied year stays in the warning and original CIN, while the decoded year is null and the table and CSV show “Check year”. Reference tables are not exhaustive historical registers. CT and LH are supported, while CG and LA are left for review. PN/MH, TZ/TN, UR, OR, TG, PY and the historical DN and DD jurisdictions are retained. NPL is displayed as non-profit without assigning a legal section.
@@ -62,14 +64,6 @@ Changing the last digit of L17110MH1973PLC019786 to 7 preserves its structure. N
 The [Supreme Court’s historical account, paragraph 15.16](https://api.sci.gov.in/supremecourt/2020/212/212_2020_31_1503_27229_Judgement_26-Mar-2021.pdf#page=104) identifies 1850 as the earliest Indian legislation regulating registered joint-stock companies. This is a review threshold, not a statutory lower bound on all present-day CINs. It allows older records to be investigated individually.
 
 The [RoC-wise government dataset](https://data.gov.in/resource/registrars-companies-roc-wise-company-master-data) reports coverage through 3 November 2023. A missing record there could be newer or changed. The [API Setu procedure](https://cdn.apisetu.gov.in/portal/assets/SOP-APISETU.pdf) describes provider approval and credentials. No current, unrestricted browser-safe lookup was verified.
-
-### Listing and company type
-
-For example, `L62013MH2023PTC411571` passes the character checks but combines listed status with a private company code. The validator marks L with PTC, FTC, ULT, GAT or OPC as **Needs review**. The result retains both encoded values for comparison with MCA records. A warning does not establish that a CIN is false.
-
-- The [2024–25 ASI manual, section 3.3.3.1](https://mahaces.maharashtra.gov.in/files/survey/ASI%20Manual%202024-25.pdf#page=25) identifies the private ownership codes. The [Companies Act, sections 2(68) and 3(1)(c)](https://www.indiacode.nic.in/bitstream/123456789/2114/5/A2013-18.pdf) restricts public invitations by private companies and treats one-person companies as private.
-- [MCA Rule 2A(b)](https://www.mca.gov.in/Ministry/pdf/CompaniesSpecification2ndAmndtRules_22022021.pdf) excludes certain private companies with listed, privately placed non-convertible debt from the listed-company definition. The CIN alone cannot identify the securities involved or the record's history.
-- Public companies may be unlisted. Government ownership alone does not establish listing. [MCA INC-6](https://www.mca.gov.in/content/dam/mca-aem-forms/instructionkits/Instruction%20Kit_INC-6.pdf) permits company conversions. INC-22 below describes changes of jurisdiction. The original year therefore cannot reliably date the current type, state code or registration sequence. No new year or serial-number cutoffs apply.
 
 ## Architecture and performance
 
@@ -98,3 +92,4 @@ The batch pass uses a Map for first occurrences and is linear in input size on a
 4. Deploy a preview. Check sample counts, empty submission, mobile cards, filters and CSV before promoting to production.
 
 This is a single static page without client-side routes, serverless functions or custom rewrites.
+
